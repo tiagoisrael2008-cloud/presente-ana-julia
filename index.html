@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050816">
+  <meta name="color-scheme" content="dark">
+  <title>Cofre do Amor — Tiago e Ana Júlia</title>
+  <style>
+    :root {
+      --bg-1: #03050d;
+      --bg-2: #071124;
+      --bg-3: #170b2c;
+      --card: rgba(7, 13, 31, 0.84);
+      --card-strong: rgba(6, 10, 24, 0.95);
+      --border: rgba(183, 198, 255, 0.18);
+      --text: #f3f5ff;
+      --muted: #afb8d6;
+      --button: #dce2ef;
+      --button-text: #091020;
+      --blue: #5b8cff;
+      --purple: #a76cff;
+      --success: #64e6b5;
+      --error: #ff7b8f;
+      --warning: #ffd479;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.52);
+      --radius: 24px;
+      --vvh: 100dvh;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg-1);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(52, 81, 168, 0.22), transparent 34%),
+        radial-gradient(circle at 85% 80%, rgba(112, 44, 160, 0.22), transparent 35%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2) 52%, var(--bg-3));
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: var(--vvh, 100dvh);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding:
+        calc(18px + env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        calc(18px + env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    #screenHost {
+      width: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      width: min(100%, 760px);
+      padding: clamp(20px, 5vw, 36px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.055), transparent 42%),
+        var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      overflow: hidden;
+      transform-origin: center;
+      animation: cardIn 420ms cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .card.compact {
+      width: min(100%, 620px);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 20%, rgba(108, 142, 255, 0.07), transparent 62%);
+      transform: translateX(-65%);
+      animation: cardSheen 7s ease-in-out infinite;
+    }
+
+    .card.is-leaving {
+      animation: cardOut 240ms ease both;
+    }
+
+    .start-card,
+    .final-card {
+      text-align: center;
+    }
+
+    .start-title {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 4.2rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+      text-shadow: 0 0 28px rgba(104, 137, 255, 0.28);
+    }
+
+    .start-title .word {
+      display: inline-block;
+      margin-right: .16em;
+      opacity: 0;
+      transform: translateY(12px) scale(.96);
+      animation: wordReveal 560ms cubic-bezier(.2, .8, .2, 1) forwards;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #c2cafa;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      max-width: 54ch;
+      margin: 16px auto 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .option-btn {
+      min-height: 52px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 14px 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 140ms ease, box-shadow 180ms ease, filter 180ms ease, opacity 180ms ease, border-color 180ms ease;
+    }
+
+    .primary-btn {
+      margin-top: 22px;
+      color: var(--button-text);
+      background: linear-gradient(180deg, #f1f4fa, var(--button));
+      box-shadow: 0 10px 28px rgba(110, 135, 215, 0.23), 0 0 0 1px rgba(255, 255, 255, .42) inset;
+      font-weight: 900;
+      letter-spacing: .045em;
+    }
+
+    .primary-btn:hover,
+    .primary-btn:focus-visible {
+      filter: brightness(1.06);
+      box-shadow: 0 13px 32px rgba(110, 135, 215, 0.34), 0 0 0 1px rgba(255, 255, 255, .55) inset;
+    }
+
+    .primary-btn:active,
+    .secondary-btn:active,
+    .option-btn:active {
+      transform: scale(.975);
+    }
+
+    .primary-btn:disabled,
+    .secondary-btn:disabled,
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: .62;
+    }
+
+    .secondary-btn {
+      color: var(--text);
+      background: rgba(255, 255, 255, .075);
+      border: 1px solid rgba(218, 225, 255, .18);
+      font-weight: 800;
+    }
+
+    .secondary-btn:hover,
+    .secondary-btn:focus-visible {
+      background: rgba(255, 255, 255, .11);
+    }
+
+    .button-row {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .progress-panel {
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(210, 220, 255, .12);
+    }
+
+    .progress-title {
+      margin: 0 0 10px;
+      text-align: center;
+      font-weight: 900;
+      letter-spacing: .015em;
+    }
+
+    .progress-track {
+      height: 13px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .085);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, .35);
+    }
+
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), #6b71ff 52%, var(--purple));
+      box-shadow: 0 0 18px rgba(102, 126, 255, .72);
+      transition: width 720ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .6), transparent 58%);
+      animation: progressShine 2.5s ease-in-out infinite;
+    }
+
+    .progress-fill.complete {
+      animation: completeGlow 900ms ease-in-out 2;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-top: 9px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .progress-value {
+      color: var(--text);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phase-title {
+      margin: 0;
+      font-size: clamp(1.55rem, 5.6vw, 2.4rem);
+      line-height: 1.18;
+      letter-spacing: -.025em;
+      text-wrap: balance;
+    }
+
+    .phase-description {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    .challenge-form {
+      margin-top: 22px;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 9px;
+      color: #dce2f8;
+      font-size: .93rem;
+      font-weight: 800;
+    }
+
+    .answer-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 16px;
+      border: 1px solid rgba(201, 214, 255, .22);
+      border-radius: 15px;
+      outline: none;
+      color: var(--text);
+      background: rgba(2, 7, 19, .75);
+      box-shadow: inset 0 2px 7px rgba(0, 0, 0, .32);
+      font-size: 16px;
+      caret-color: #aab9ff;
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+
+    .answer-input::placeholder {
+      color: #7f89a9;
+    }
+
+    .answer-input:focus {
+      border-color: rgba(127, 153, 255, .78);
+      background: rgba(4, 10, 25, .92);
+      box-shadow: 0 0 0 4px rgba(91, 140, 255, .13), inset 0 2px 7px rgba(0, 0, 0, .3);
+    }
+
+    .answer-input[disabled] {
+      opacity: .72;
+    }
+
+    .feedback {
+      min-height: 24px;
+      margin-top: 14px;
+      border-radius: 14px;
+      color: var(--muted);
+      line-height: 1.52;
+    }
+
+    .feedback:not(:empty) {
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: rgba(255, 255, 255, .045);
+    }
+
+    .feedback.error {
+      color: #ffd8de;
+      border-color: rgba(255, 123, 143, .28);
+      background: rgba(255, 81, 108, .08);
+    }
+
+    .feedback.success {
+      color: #d9fff1;
+      border-color: rgba(100, 230, 181, .28);
+      background: rgba(50, 218, 156, .08);
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 5px;
+      color: inherit;
+      font-size: 1.04rem;
+    }
+
+    .hint-box {
+      margin-top: 16px;
+      padding: 14px 15px;
+      border: 1px solid rgba(167, 108, 255, .22);
+      border-radius: 14px;
+      color: #d9d2f5;
+      background: rgba(105, 54, 160, .08);
+      line-height: 1.55;
+    }
+
+    .loading-wrap {
+      display: none;
+      margin-top: 23px;
+    }
+
+    .loading-wrap.visible {
+      display: block;
+      animation: fadeIn 220ms ease both;
+    }
+
+    .loader {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 12px;
+      border: 4px solid rgba(255, 255, 255, .12);
+      border-top-color: #9eb1ff;
+      border-radius: 50%;
+      animation: spin 750ms linear infinite;
+    }
+
+    .shake {
+      animation: shake 360ms ease;
+    }
+
+    .success-flash {
+      animation: successFlash 700ms ease;
+    }
+
+    .reset-btn {
+      min-height: 44px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      color: #aeb7d4;
+      background: rgba(4, 8, 19, .56);
+      border: 1px solid rgba(213, 221, 255, .12);
+      cursor: pointer;
+      font-size: .82rem;
+      touch-action: manipulation;
+      backdrop-filter: blur(8px);
+    }
+
+    .reset-btn:hover,
+    .reset-btn:focus-visible {
+      color: #eef1ff;
+      border-color: rgba(213, 221, 255, .28);
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(132, 157, 255, .85);
+      outline-offset: 3px;
+    }
+
+    /* Caça-palavras */
+    .word-search-layout {
+      display: grid;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .word-board-wrap {
+      min-width: 0;
+    }
+
+    .word-board {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: 2px;
+      padding: 5px;
+      border: 1px solid rgba(184, 199, 255, .2);
+      border-radius: 15px;
+      background: rgba(1, 5, 15, .72);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: contain;
+      box-shadow: inset 0 0 22px rgba(40, 68, 139, .13);
+    }
+
+    .ws-cell {
+      position: relative;
+      aspect-ratio: 1;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      color: #dce4ff;
+      background: rgba(255, 255, 255, .035);
+      font-size: clamp(9px, 2.75vw, 15px);
+      font-weight: 850;
+      line-height: 1;
+      transition: background 110ms ease, color 110ms ease, transform 110ms ease, box-shadow 110ms ease;
+    }
+
+    .ws-cell.temp {
+      color: #081020;
+      background: #b7c5ff;
+      transform: scale(.92);
+      box-shadow: 0 0 10px rgba(145, 169, 255, .55);
+    }
+
+    .ws-cell.found {
+      color: #07120f;
+      background: linear-gradient(145deg, #7df0c4, #7ca8ff);
+      box-shadow: 0 0 12px rgba(100, 230, 181, .4);
+    }
+
+    .word-board.invalid {
+      animation: boardReject 330ms ease;
+    }
+
+    .word-list-panel {
+      padding: 15px;
+      border: 1px solid rgba(208, 216, 255, .13);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .035);
+    }
+
+    .word-counter {
+      margin: 0 0 13px;
+      color: #dce2fa;
+      font-weight: 850;
+    }
+
+    .word-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .word-item {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      color: #c9d1ed;
+      background: rgba(255, 255, 255, .045);
+      font-size: .9rem;
+    }
+
+    .word-item::before {
+      content: "○";
+      color: #8f9aba;
+      font-weight: 900;
+    }
+
+    .word-item.found {
+      color: #d9fff1;
+      text-decoration: line-through;
+      background: rgba(77, 224, 167, .09);
+    }
+
+    .word-item.found::before {
+      content: "✓";
+      color: var(--success);
+    }
+
+    .selection-tip {
+      margin: 10px 0 0;
+      color: #929dbd;
+      font-size: .82rem;
+      line-height: 1.45;
+    }
+
+    /* Alternativas */
+    .options-list {
+      display: grid;
+      gap: 11px;
+      margin-top: 21px;
+    }
+
+    .option-btn {
+      margin: 0;
+      min-height: 58px;
+      text-align: left;
+      color: #ecf0ff;
+      background: rgba(255, 255, 255, .065);
+      border: 1px solid rgba(205, 215, 255, .16);
+      font-weight: 760;
+      line-height: 1.35;
+    }
+
+    .option-btn:hover,
+    .option-btn:focus-visible,
+    .option-btn.selected {
+      border-color: rgba(137, 160, 255, .62);
+      background: rgba(87, 113, 207, .17);
+    }
+
+    .option-btn.wrong {
+      color: #ffe4e8;
+      border-color: rgba(255, 123, 143, .7);
+      background: rgba(255, 71, 101, .13);
+      animation: shake 330ms ease;
+    }
+
+    .option-btn.correct {
+      color: #e6fff6;
+      border-color: rgba(100, 230, 181, .72);
+      background: rgba(41, 196, 139, .14);
+      box-shadow: 0 0 18px rgba(57, 212, 154, .13);
+    }
+
+    /* Tela final */
+    .vault-visual {
+      position: relative;
+      width: 138px;
+      height: 138px;
+      margin: 0 auto 22px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(180, 198, 255, .38);
+      border-radius: 34px;
+      background:
+        radial-gradient(circle, rgba(112, 145, 255, .2), transparent 56%),
+        linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .025));
+      box-shadow: 0 0 35px rgba(91, 140, 255, .2), inset 0 0 28px rgba(115, 93, 255, .12);
+      animation: vaultPulse 2.2s ease-in-out infinite;
+    }
+
+    .vault-door {
+      width: 82px;
+      height: 82px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 5px solid #cbd4ef;
+      border-radius: 50%;
+      transform: perspective(240px) rotateY(-18deg);
+      box-shadow: 0 0 18px rgba(186, 202, 255, .3);
+      animation: doorOpen 900ms cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .vault-door::before,
+    .vault-door::after {
+      content: "";
+      position: absolute;
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd4ef;
+    }
+
+    .vault-door::after {
+      transform: rotate(90deg);
+    }
+
+    .vault-center {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #8fa7ff;
+      box-shadow: 0 0 15px rgba(143, 167, 255, .9);
+    }
+
+    .final-title {
+      margin: 0;
+      font-size: clamp(1.9rem, 7vw, 3.6rem);
+      line-height: 1.12;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+      text-shadow: 0 0 28px rgba(105, 134, 255, .3);
+      animation: finalReveal 720ms cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .access-status {
+      min-height: 24px;
+      margin-top: 13px;
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    /* Modal personalizada */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0, 2, 9, .78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 180ms ease, visibility 180ms ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      width: min(100%, 460px);
+      padding: 24px;
+      border: 1px solid rgba(214, 222, 255, .2);
+      border-radius: 20px;
+      background: var(--card-strong);
+      box-shadow: var(--shadow);
+      transform: translateY(10px) scale(.98);
+      transition: transform 180ms ease;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .modal p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .danger-btn {
+      color: #2a0810;
+      background: linear-gradient(180deg, #ffb0bd, #ff879a);
+    }
+
+    @media (min-width: 760px) {
+      .word-search-layout {
+        grid-template-columns: minmax(0, 1fr) 220px;
+        align-items: start;
+      }
+
+      .word-list {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row.two {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-height: 720px) {
+      .app-shell {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 1ms !important;
+      }
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cardOut {
+      to { opacity: 0; transform: translateY(-10px) scale(.99); }
+    }
+
+    @keyframes cardSheen {
+      0%, 62%, 100% { transform: translateX(-70%); }
+      78% { transform: translateX(70%); }
+    }
+
+    @keyframes wordReveal {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes progressShine {
+      0%, 45% { transform: translateX(-110%); }
+      75%, 100% { transform: translateX(120%); }
+    }
+
+    @keyframes completeGlow {
+      50% { filter: brightness(1.35); box-shadow: 0 0 28px rgba(137, 115, 255, .95); }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    @keyframes boardReject {
+      50% { border-color: rgba(255, 123, 143, .7); box-shadow: 0 0 15px rgba(255, 123, 143, .14); }
+    }
+
+    @keyframes successFlash {
+      50% { box-shadow: 0 0 0 2px rgba(100, 230, 181, .3), 0 24px 70px rgba(0, 0, 0, .52); }
+    }
+
+    @keyframes vaultPulse {
+      50% { transform: scale(1.025); box-shadow: 0 0 48px rgba(121, 105, 255, .3), inset 0 0 34px rgba(100, 140, 255, .16); }
+    }
+
+    @keyframes doorOpen {
+      from { transform: perspective(240px) rotateY(0deg) rotate(45deg); }
+      to { transform: perspective(240px) rotateY(-18deg) rotate(0deg); }
+    }
+
+    @keyframes finalReveal {
+      from { opacity: 0; transform: translateY(12px) scale(.96); filter: blur(5px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell" id="appShell">
+    <section id="screenHost" aria-live="polite"></section>
+    <button class="reset-btn" id="resetExperience" type="button" hidden>Recomeçar experiência</button>
+  </main>
+
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetDescription">
+    <div class="modal">
+      <h2 id="resetTitle">Recomeçar a experiência?</h2>
+      <p id="resetDescription">Todo o progresso deste cofre será apagado, incluindo as palavras já encontradas.</p>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="cancelReset" type="button">CANCELAR</button>
+        <button class="primary-btn danger-btn" id="confirmReset" type="button">RECOMEÇAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================
+       CONFIGURAÇÕES PRINCIPAIS
+       ========================================================= */
+    const STORAGE_KEY = "cofreRomanticoTiago_v1";
+    const FINAL_URL = "https://familiaiesc-sudo.github.io/eu-te-amo/";
+    const PHASE_START_PROGRESS = [0, 10, 20, 40, 60, 80, 90];
+    const PHASE_END_PROGRESS = [10, 20, 40, 60, 80, 90, 100];
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const screenHost = document.getElementById("screenHost");
+    const resetButton = document.getElementById("resetExperience");
+    const resetModal = document.getElementById("resetModal");
+    const cancelResetButton = document.getElementById("cancelReset");
+    const confirmResetButton = document.getElementById("confirmReset");
+
+    let actionLocked = false;
+    let attempts = { 1: 0, 2: 0, 3: 0, 4: 0, 6: 0, 7: 0 };
+    let wordSelectionCleanup = null;
+
+    function defaultState() {
+      return {
+        started: false,
+        currentPhase: 1,
+        progress: 0,
+        completed: [false, false, false, false, false, false, false],
+        wordSearchFound: [],
+        unlocked: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+
+        const parsed = JSON.parse(raw);
+        const clean = defaultState();
+        clean.started = Boolean(parsed.started);
+        clean.unlocked = Boolean(parsed.unlocked);
+        clean.currentPhase = Math.min(7, Math.max(1, Number(parsed.currentPhase) || 1));
+        clean.progress = Math.min(100, Math.max(0, Number(parsed.progress) || 0));
+        clean.completed = Array.from({ length: 7 }, (_, index) => Boolean(parsed.completed?.[index]));
+        clean.wordSearchFound = Array.isArray(parsed.wordSearchFound)
+          ? parsed.wordSearchFound.filter(word => WORDS.some(item => item.key === word))
+          : [];
+
+        if (clean.unlocked) {
+          clean.started = true;
+          clean.progress = 100;
+          clean.completed = clean.completed.map(() => true);
+        }
+
+        return clean;
+      } catch (error) {
+        console.warn("Não foi possível recuperar o progresso salvo.", error);
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        console.warn("Não foi possível salvar o progresso neste navegador.", error);
+      }
+    }
+
+    let state = loadState();
+
+    /* =========================================================
+       UTILIDADES DE TEXTO, FOCO E INTERFACE
+       ========================================================= */
+    function normalizeText(value, removePunctuation = false) {
+      let normalized = String(value ?? "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+
+      if (removePunctuation) {
+        normalized = normalized
+          .replace(/[^a-z0-9\s]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      return normalized;
+    }
+
+    function normalizeRepeatedWord(value) {
+      return normalizeText(value, true)
+        .replace(/\s/g, "")
+        .replace(/(.)\1+/g, "$1");
+    }
+
+    function closeKeyboard() {
+      const active = document.activeElement;
+      if (active && typeof active.blur === "function") active.blur();
+    }
+
+    function focusInput(input) {
+      if (!input || input.disabled) return;
+      try {
+        input.focus({ preventScroll: true });
+      } catch {
+        input.focus();
+      }
+      window.setTimeout(() => {
+        input.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+      }, 90);
+    }
+
+    function runOnce(callback, lockTime = 350) {
+      if (actionLocked) return;
+      actionLocked = true;
+      callback();
+      window.setTimeout(() => { actionLocked = false; }, lockTime);
+    }
+
+    function escapeHTML(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function phaseHeader(phase, progress = state.progress) {
+      return `
+        <header class="progress-panel">
+          <p class="progress-title">Amor da vida do Tiago</p>
+          <div class="progress-track" role="progressbar" aria-label="Progresso da experiência" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}">
+            <div class="progress-fill" id="progressFill" style="width:${progress}%"></div>
+          </div>
+          <div class="progress-meta">
+            <span class="progress-value" id="progressValue">${progress}%</span>
+            <span>Fase ${phase} de 7</span>
+          </div>
+        </header>
+      `;
+    }
+
+    function transitionTo(renderCallback) {
+      if (wordSelectionCleanup) {
+        wordSelectionCleanup();
+        wordSelectionCleanup = null;
+      }
+
+      const card = screenHost.querySelector(".card");
+      if (!card || reducedMotion) {
+        renderCallback();
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
+
+      card.classList.add("is-leaving");
+      window.setTimeout(() => {
+        renderCallback();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 220);
+    }
+
+    function animateProgress(from, to) {
+      const fill = document.getElementById("progressFill");
+      const value = document.getElementById("progressValue");
+      const track = fill?.parentElement;
+      if (!fill || !value) return;
+
+      fill.style.width = `${from}%`;
+      value.textContent = `${from}%`;
+      track?.setAttribute("aria-valuenow", String(from));
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fill.style.width = `${to}%`;
+          track?.setAttribute("aria-valuenow", String(to));
+          if (to === 100) fill.classList.add("complete");
+        });
+      });
+
+      if (reducedMotion) {
+        value.textContent = `${to}%`;
+        return;
+      }
+
+      const duration = 720;
+      const start = performance.now();
+      function step(now) {
+        const ratio = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - ratio, 3);
+        value.textContent = `${Math.round(from + (to - from) * eased)}%`;
+        if (ratio < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function showFeedback(type, title, message) {
+      const feedback = document.getElementById("feedback");
+      if (!feedback) return;
+      feedback.className = `feedback ${type}`;
+      feedback.innerHTML = `<strong>${escapeHTML(title)}</strong>${escapeHTML(message)}`;
+    }
+
+    function shakeCurrent(target) {
+      const element = target || screenHost.querySelector(".card");
+      if (!element) return;
+      element.classList.remove("shake");
+      void element.offsetWidth;
+      element.classList.add("shake");
+    }
+
+    function showNextButton(phase) {
+      const row = document.getElementById("nextRow");
+      if (!row) return;
+      row.hidden = false;
+      const next = document.getElementById("nextPhaseButton");
+      if (!next) return;
+      next.addEventListener("click", () => {
+        runOnce(() => {
+          if (phase >= 7) return;
+          state.currentPhase = phase + 1;
+          saveState();
+          transitionTo(() => renderPhase(phase + 1, true));
+        });
+      });
+    }
+
+    function finishPhase(phase, successMessage) {
+      if (state.completed[phase - 1]) return;
+
+      const from = PHASE_START_PROGRESS[phase - 1];
+      const to = PHASE_END_PROGRESS[phase - 1];
+      state.completed[phase - 1] = true;
+      state.currentPhase = phase;
+      state.progress = to;
+      if (phase === 7) state.unlocked = true;
+      saveState();
+
+      closeKeyboard();
+      screenHost.querySelectorAll("input, .challenge-form button, .option-btn").forEach(control => {
+        control.disabled = true;
+      });
+
+      showFeedback("success", "Resposta correta!", successMessage);
+      screenHost.querySelector(".card")?.classList.add("success-flash");
+      animateProgress(from, to);
+      burstAtCenter(phase === 7 ? 26 : 10);
+
+      if (phase < 7) {
+        showNextButton(phase);
+      } else {
+        const feedback = document.getElementById("feedback");
+        if (feedback) {
+          feedback.insertAdjacentHTML("beforeend", "<br><strong>Verificação concluída</strong>");
+        }
+        window.setTimeout(() => transitionTo(renderFinal), reducedMotion ? 80 : 1450);
+      }
+    }
+
+    function getSavedSuccess(phase) {
+      const messages = {
+        1: "Isso aconteceu depois que Tiago se machucou em uma aula de Educação Física. Ana Júlia começou a zoá-lo por estar mancando e até imitava o jeito dele andar.",
+        2: "Exatamente. Tiago pode ter vivido parte da vida sem Ana Júlia, mas não pretende viver nenhum dos próximos anos sem ela.",
+        3: "Amore foi o primeiro apelido carinhoso de vocês depois que tudo começou a mudar.",
+        4: "Acesso confirmado. Esse foi o dia em que o namoro se tornou oficialmente conhecido pela família.",
+        5: "Todas as palavras foram encontradas!",
+        6: "O amor de vocês não nasceu em uma árvore, mas continua crescendo todos os dias.",
+        7: "Em 12 de junho de 2026, vocês estão completando 1 ano, 9 meses e 30 dias de namoro."
+      };
+      return messages[phase];
+    }
+
+    function savedCompletionHTML(phase) {
+      if (!state.completed[phase - 1]) return "";
+      return `
+        <div class="feedback success" id="feedback" aria-live="polite">
+          <strong>${phase === 5 ? "Concluído!" : "Resposta correta!"}</strong>
+          ${escapeHTML(getSavedSuccess(phase))}
+        </div>
+        ${phase < 7 ? `
+          <div class="button-row" id="nextRow">
+            <button class="primary-btn" id="nextPhaseButton" type="button">PRÓXIMA FASE</button>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    /* =========================================================
+       TELA INICIAL
+       ========================================================= */
+    function renderStart() {
+      resetButton.hidden = true;
+      const words = "Prove que você é o amor da vida do Tiago".split(" ");
+      const title = words.map((word, index) =>
+        `<span class="word" style="animation-delay:${index * 85}ms">${escapeHTML(word)}</span>`
+      ).join(" ");
+
+      screenHost.innerHTML = `
+        <article class="card compact start-card">
+          <p class="eyebrow">COFRE DIGITAL SECRETO</p>
+          <h1 class="start-title">${title}</h1>
+          <p class="subtitle">Sete verificações protegem o acesso ao presente. Somente o verdadeiro amor da vida do Tiago conseguirá chegar ao final.</p>
+          <button class="primary-btn" id="startButton" type="button">PROVAR</button>
+          <div class="loading-wrap" id="startLoading" aria-live="polite">
+            <div class="loader" aria-hidden="true"></div>
+            <strong>Iniciando verificação…</strong>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("startButton").addEventListener("click", event => {
+        runOnce(() => {
+          const button = event.currentTarget;
+          button.disabled = true;
+          button.style.opacity = "0";
+          document.getElementById("startLoading").classList.add("visible");
+          state.started = true;
+          state.currentPhase = 1;
+          state.progress = 0;
+          saveState();
+          burstAt(event.clientX || innerWidth / 2, event.clientY || innerHeight / 2, 8);
+
+          window.setTimeout(() => {
+            transitionTo(() => renderPhase(1, true));
+          }, reducedMotion ? 100 : 950);
+        }, 1100);
+      });
+    }
+
+    /* =========================================================
+       FASES COM CAMPO DE RESPOSTA
+       ========================================================= */
+    function renderTextPhase(phase, config, requestFocus = false) {
+      resetButton.hidden = false;
+      const completed = state.completed[phase - 1];
+      const inputAttributes = config.numeric
+        ? 'inputmode="numeric" autocomplete="off"'
+        : 'inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false"';
+
+      screenHost.innerHTML = `
+        <article class="card">
+          ${phaseHeader(phase)}
+          ${config.kicker ? `<p class="eyebrow">${escapeHTML(config.kicker)}</p>` : ""}
+          <h1 class="phase-title">${escapeHTML(config.title)}</h1>
+          ${config.description ? `<p class="phase-description">${escapeHTML(config.description)}</p>` : ""}
+          ${config.hint ? `<div class="hint-box"><strong>Dica:</strong> ${escapeHTML(config.hint)}</div>` : ""}
+
+          <form class="challenge-form" id="challengeForm" novalidate>
+            <label class="field-label" for="answerInput">${escapeHTML(config.label || "Sua resposta")}</label>
+            <input
+              class="answer-input"
+              id="answerInput"
+              type="text"
+              placeholder="${escapeHTML(config.placeholder)}"
+              aria-label="${escapeHTML(config.label || config.placeholder)}"
+              ${inputAttributes}
+              ${completed ? "disabled" : ""}
+              maxlength="${config.maxlength || 80}"
+            >
+            <button class="primary-btn" id="confirmButton" type="submit" ${completed ? "hidden disabled" : ""}>${escapeHTML(config.buttonText || "CONFIRMAR RESPOSTA")}</button>
+          </form>
+
+          ${completed ? savedCompletionHTML(phase) : '<div class="feedback" id="feedback" aria-live="polite"></div><div class="button-row" id="nextRow" hidden><button class="primary-btn" id="nextPhaseButton" type="button">PRÓXIMA FASE</button></div>'}
+        </article>
+      `;
+
+      const form = document.getElementById("challengeForm");
+      const input = document.getElementById("answerInput");
+
+      if (config.setupInput) config.setupInput(input);
+
+      if (completed) {
+        showNextButton(phase);
+        return;
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        if (actionLocked) return;
+        config.onSubmit(input);
+      });
+
+      if (requestFocus) focusInput(input);
+    }
+
+    function emptyFieldError(input) {
+      showFeedback("error", "Digite uma resposta", "O sistema precisa receber alguma informação antes de verificar.");
+      shakeCurrent(input);
+      focusInput(input);
+    }
+
+    function renderPhase1(requestFocus) {
+      renderTextPhase(1, {
+        kicker: "A primeira zoeira",
+        title: "Qual foi a primeira zoeira que Ana Júlia fez com Tiago, antes mesmo de eles terem alguma coisa?",
+        placeholder: "Digite sua resposta…",
+        onSubmit(input) {
+          const value = normalizeText(input.value);
+          if (!value) return emptyFieldError(input);
+          if (value === "manco") {
+            finishPhase(1, getSavedSuccess(1));
+            return;
+          }
+
+          attempts[1] += 1;
+          const messages = [
+            "Resposta incorreta… pense na primeira vez em que você implicou com ele.",
+            "Essa história começou com uma zoeira. Tente lembrar do que aconteceu depois de uma aula de Educação Física.",
+            "O Tiago ainda lembra desse apelido.",
+            "Tente lembrar do que aconteceu depois de uma aula de Educação Física."
+          ];
+          showFeedback("error", "Resposta incorreta", messages[Math.min(attempts[1] - 1, messages.length - 1)]);
+          shakeCurrent(input);
+          focusInput(input);
+        }
+      }, requestFocus);
+    }
+
+    function renderPhase2(requestFocus) {
+      renderTextPhase(2, {
+        kicker: "A pegadinha romântica",
+        title: "Tiago tem 17 anos e viveu 14 anos sem Ana Júlia. Quantos anos Tiago viverá sem Ana Júlia?",
+        placeholder: "Digite um número…",
+        label: "Digite o número",
+        numeric: true,
+        maxlength: 3,
+        onSubmit(input) {
+          const value = input.value.trim();
+          if (!value) return emptyFieldError(input);
+          if (/^0+$/.test(value)) {
+            finishPhase(2, getSavedSuccess(2));
+            return;
+          }
+
+          attempts[2] += 1;
+          const messages = [
+            "Essa conta não é apenas matemática.",
+            "Pense como o amor da vida do Tiago.",
+            "Resposta recusada pelo sistema romântico.",
+            "O futuro de vocês não combina com esse número."
+          ];
+          showFeedback("error", "Resposta incorreta", messages[(attempts[2] - 1) % messages.length]);
+          shakeCurrent(input);
+          focusInput(input);
+        }
+      }, requestFocus);
+    }
+
+    function renderPhase3(requestFocus) {
+      renderTextPhase(3, {
+        kicker: "O primeiro apelido amoroso",
+        title: "Qual foi o primeiro apelido amoroso entre você e Tiago depois que vocês começaram a ter algo?",
+        placeholder: "Digite o apelido…",
+        onSubmit(input) {
+          const raw = input.value.trim();
+          if (!raw) return emptyFieldError(input);
+          if (normalizeRepeatedWord(raw) === "amore") {
+            finishPhase(3, getSavedSuccess(3));
+            return;
+          }
+
+          attempts[3] += 1;
+          const messages = [
+            "Esse apelido não parece familiar…",
+            "Lembre-se de como vocês escreviam um para o outro.",
+            "Talvez tenha algumas letras repetidas.",
+            "É um apelido simples, mas muito de vocês."
+          ];
+          showFeedback("error", "Resposta incorreta", messages[(attempts[3] - 1) % messages.length]);
+          shakeCurrent(input);
+          focusInput(input);
+        }
+      }, requestFocus);
+    }
+
+    function formatDateInput(digits, appendTrailingSlash = true) {
+      const clean = String(digits).replace(/\D/g, "").slice(0, 8);
+      if (clean.length <= 1) return clean;
+      if (clean.length === 2) return appendTrailingSlash ? `${clean}/` : clean;
+      if (clean.length <= 3) return `${clean.slice(0, 2)}/${clean.slice(2)}`;
+      if (clean.length === 4) return appendTrailingSlash
+        ? `${clean.slice(0, 2)}/${clean.slice(2, 4)}/`
+        : `${clean.slice(0, 2)}/${clean.slice(2, 4)}`;
+      return `${clean.slice(0, 2)}/${clean.slice(2, 4)}/${clean.slice(4)}`;
+    }
+
+    function renderPhase4(requestFocus) {
+      renderTextPhase(4, {
+        kicker: "A senha da data",
+        title: "Descubra a senha desta fase",
+        description: "Digite a data no formato DD/MM/AAAA.",
+        hint: "Dia/Mês/Ano em que Tiago conheceu oficialmente seus pais pela primeira vez como seu namorado.",
+        placeholder: "DD/MM/AAAA",
+        label: "Senha da data",
+        buttonText: "CONFIRMAR SENHA",
+        numeric: true,
+        maxlength: 10,
+        setupInput(input) {
+          let deleting = false;
+          input.addEventListener("beforeinput", event => {
+            deleting = String(event.inputType).startsWith("delete");
+          });
+          input.addEventListener("input", () => {
+            const caretAtEnd = input.selectionStart === input.value.length;
+            input.value = formatDateInput(input.value, !deleting);
+            deleting = false;
+            if (caretAtEnd) input.setSelectionRange(input.value.length, input.value.length);
+          });
+        },
+        onSubmit(input) {
+          const value = input.value.trim();
+          if (!value) return emptyFieldError(input);
+          if (value === "13/10/2024") {
+            finishPhase(4, getSavedSuccess(4));
+            return;
+          }
+
+          attempts[4] += 1;
+          showFeedback("error", "Senha errada", "A senha foi recusada. Confira a data e tente novamente.");
+          shakeCurrent(input);
+          input.disabled = true;
+          window.setTimeout(() => {
+            input.value = "";
+            input.disabled = false;
+            focusInput(input);
+          }, reducedMotion ? 100 : 850);
+        }
+      }, requestFocus);
+    }
+
+    function renderPhase6(requestFocus) {
+      renderTextPhase(6, {
+        kicker: "O que é, o que é?",
+        title: "Não dá em árvore, nem sai do chão, mas cresce no nosso coração.",
+        placeholder: "Digite sua resposta…",
+        onSubmit(input) {
+          const value = normalizeText(input.value, true);
+          if (!value) return emptyFieldError(input);
+          if (["nosso amor", "nosso namoro", "amor"].includes(value)) {
+            finishPhase(6, getSavedSuccess(6));
+            return;
+          }
+
+          attempts[6] += 1;
+          const messages = [
+            "Está mais perto do seu coração do que você imagina.",
+            "Não é algo que possa ser plantado.",
+            "É algo que vocês construíram juntos.",
+            "Pense no que cresceu entre vocês."
+          ];
+          showFeedback("error", "Resposta incorreta", messages[(attempts[6] - 1) % messages.length]);
+          shakeCurrent(input);
+          focusInput(input);
+        }
+      }, requestFocus);
+    }
+
+    /* =========================================================
+       FASE 5 — CAÇA-PALAVRAS CONTROLADO E VALIDADO
+       ========================================================= */
+    const WORD_ROWS = [
+      "ESZYCIDPYOPUMZG",
+      "DPAMNTYYAWOIXZH",
+      "SDKAAAURAMVGNXA",
+      "QHYAMALELOHYOJA",
+      "NRUDFUXJDXKXWQN",
+      "QVGJJSPQMSBPOXZ",
+      "MNVFLRWYVXLCHVQ",
+      "DYFQMLPXAPBJMTS",
+      "SMUFFQHAYGRRYMQ",
+      "LELOIVRTXAMZGQZ",
+      "EQURGNBPLSRGONP",
+      "LNLTRRTZTKOTOZH",
+      "UFRSECZRZIBVDAA",
+      "OAYYIAIDZTFLHCF",
+      "FIQFVIMWJOWNPED",
+      "AJMKNZGODIIQGRN",
+      "AHAMEBXFOTQVNOH",
+      "UZWQOHQUAMVSZMV",
+      "UNBXJEGGJCCJJAF",
+      "NSIEARBSGSOFYWT"
+    ];
+
+    const WORDS = [
+      { key: "AMALELO", label: "Amalelo" },
+      { key: "OHMYGOOD", label: "Oh My Good" },
+      { key: "EUTEAMO", label: "Eu Te Amo" },
+      { key: "GATINHA", label: "Gatinha" },
+      { key: "AMORE", label: "Amore" }
+    ];
+
+    function coordsBetween(start, end) {
+      const rowDiff = end.row - start.row;
+      const colDiff = end.col - start.col;
+      const straight = rowDiff === 0 || colDiff === 0 || Math.abs(rowDiff) === Math.abs(colDiff);
+      if (!straight) return [];
+
+      const dr = Math.sign(rowDiff);
+      const dc = Math.sign(colDiff);
+      const length = Math.max(Math.abs(rowDiff), Math.abs(colDiff)) + 1;
+      const coords = [];
+
+      for (let index = 0; index < length; index += 1) {
+        coords.push({ row: start.row + dr * index, col: start.col + dc * index });
+      }
+      return coords;
+    }
+
+    function wordAtCoords(coords) {
+      return coords.map(({ row, col }) => WORD_ROWS[row]?.[col] || "").join("");
+    }
+
+    function findWordCoordinates(word) {
+      const directions = [
+        [-1, -1], [-1, 0], [-1, 1],
+        [0, -1],             [0, 1],
+        [1, -1],  [1, 0],   [1, 1]
+      ];
+
+      for (let row = 0; row < 20; row += 1) {
+        for (let col = 0; col < 15; col += 1) {
+          for (const [dr, dc] of directions) {
+            const coords = [];
+            let matches = true;
+            for (let index = 0; index < word.length; index += 1) {
+              const r = row + dr * index;
+              const c = col + dc * index;
+              if (r < 0 || r >= 20 || c < 0 || c >= 15 || WORD_ROWS[r][c] !== word[index]) {
+                matches = false;
+                break;
+              }
+              coords.push({ row: r, col: c });
+            }
+            if (matches) return coords;
+          }
+        }
+      }
+      return [];
+    }
+
+    const WORD_COORDS = Object.fromEntries(WORDS.map(word => [word.key, findWordCoordinates(word.key)]));
+
+    function renderPhase5() {
+      resetButton.hidden = false;
+      const completed = state.completed[4];
+      const found = completed ? WORDS.map(item => item.key) : [...new Set(state.wordSearchFound)];
+      if (completed) state.wordSearchFound = found;
+
+      const foundCells = new Set();
+      found.forEach(word => {
+        (WORD_COORDS[word] || []).forEach(({ row, col }) => foundCells.add(`${row}-${col}`));
+      });
+
+      const cells = WORD_ROWS.flatMap((rowText, row) =>
+        [...rowText].map((letter, col) => {
+          const isFound = foundCells.has(`${row}-${col}`);
+          return `<div class="ws-cell${isFound ? " found" : ""}" data-row="${row}" data-col="${col}" role="gridcell" aria-label="Linha ${row + 1}, coluna ${col + 1}, letra ${letter}">${letter}</div>`;
+        })
+      ).join("");
+
+      const wordItems = WORDS.map(word => `
+        <li class="word-item${found.includes(word.key) ? " found" : ""}" data-word-item="${word.key}">${escapeHTML(word.label)}</li>
+      `).join("");
+
+      screenHost.innerHTML = `
+        <article class="card">
+          ${phaseHeader(5)}
+          <p class="eyebrow">Caça-palavras</p>
+          <h1 class="phase-title">Encontre as cinco palavras escondidas</h1>
+          <p class="phase-description">Toque na primeira letra, arraste em linha reta e solte na última. As palavras podem estar na horizontal, vertical ou diagonal, em qualquer sentido.</p>
+
+          <div class="word-search-layout">
+            <div class="word-board-wrap">
+              <div class="word-board" id="wordBoard" role="grid" aria-label="Caça-palavras com 20 linhas e 15 colunas" aria-rowcount="20" aria-colcount="15" tabindex="0">
+                ${cells}
+              </div>
+              <p class="selection-tip">Durante a seleção, mantenha o dedo pressionado e arraste sem sair da linha.</p>
+            </div>
+
+            <aside class="word-list-panel" aria-label="Palavras para encontrar">
+              <p class="word-counter" id="wordCounter">Palavras encontradas: ${found.length} de 5</p>
+              <ul class="word-list">${wordItems}</ul>
+            </aside>
+          </div>
+
+          ${completed ? savedCompletionHTML(5) : '<div class="feedback" id="feedback" aria-live="polite"></div><div class="button-row" id="nextRow" hidden><button class="primary-btn" id="nextPhaseButton" type="button">PRÓXIMA FASE</button></div>'}
+        </article>
+      `;
+
+      if (completed) {
+        showNextButton(5);
+        return;
+      }
+
+      setupWordSearch(found);
+    }
+
+    function setupWordSearch(foundWords) {
+      const board = document.getElementById("wordBoard");
+      const feedback = document.getElementById("feedback");
+      let pointerId = null;
+      let start = null;
+      let currentCoords = [];
+      let locked = false;
+
+      function cellFromPoint(x, y) {
+        const element = document.elementFromPoint(x, y);
+        return element?.closest?.(".ws-cell") || null;
+      }
+
+      function cellData(cell) {
+        return { row: Number(cell.dataset.row), col: Number(cell.dataset.col) };
+      }
+
+      function clearTemporary() {
+        board.querySelectorAll(".ws-cell.temp").forEach(cell => cell.classList.remove("temp"));
+      }
+
+      function paintTemporary(coords) {
+        clearTemporary();
+        coords.forEach(({ row, col }) => {
+          board.querySelector(`[data-row="${row}"][data-col="${col}"]`)?.classList.add("temp");
+        });
+      }
+
+      function resetPointer() {
+        clearTemporary();
+        pointerId = null;
+        start = null;
+        currentCoords = [];
+      }
+
+      function markFound(word) {
+        if (foundWords.includes(word)) return;
+        foundWords.push(word);
+        state.wordSearchFound = [...foundWords];
+        saveState();
+
+        (WORD_COORDS[word] || []).forEach(({ row, col }) => {
+          const cell = board.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+          cell?.classList.remove("temp");
+          cell?.classList.add("found");
+        });
+
+        document.querySelector(`[data-word-item="${word}"]`)?.classList.add("found");
+        document.getElementById("wordCounter").textContent = `Palavras encontradas: ${foundWords.length} de 5`;
+        const label = WORDS.find(item => item.key === word)?.label || word;
+        showFeedback("success", "Palavra encontrada!", `${label} foi confirmada pelo sistema.`);
+        burstAtCenter(7);
+
+        if (foundWords.length === WORDS.length) {
+          locked = true;
+          window.setTimeout(() => finishPhase(5, getSavedSuccess(5)), reducedMotion ? 80 : 500);
+        }
+      }
+
+      function rejectSelection() {
+        board.classList.remove("invalid");
+        void board.offsetWidth;
+        board.classList.add("invalid");
+        feedback.className = "feedback error";
+        feedback.innerHTML = "<strong>Seleção não reconhecida</strong>Tente outra sequência em linha reta.";
+      }
+
+      function onPointerDown(event) {
+        if (locked || pointerId !== null) return;
+        const cell = event.target.closest(".ws-cell");
+        if (!cell) return;
+        event.preventDefault();
+        pointerId = event.pointerId;
+        start = cellData(cell);
+        currentCoords = [start];
+        paintTemporary(currentCoords);
+        try { board.setPointerCapture(pointerId); } catch {}
+      }
+
+      function onPointerMove(event) {
+        if (locked || event.pointerId !== pointerId || !start) return;
+        event.preventDefault();
+        const cell = cellFromPoint(event.clientX, event.clientY);
+        if (!cell) return;
+        const next = coordsBetween(start, cellData(cell));
+        if (!next.length) return;
+        currentCoords = next;
+        paintTemporary(currentCoords);
+      }
+
+      function onPointerUp(event) {
+        if (event.pointerId !== pointerId || !start) return;
+        event.preventDefault();
+        const selected = wordAtCoords(currentCoords);
+        const reverse = [...selected].reverse().join("");
+        const match = WORDS.find(item => item.key === selected || item.key === reverse);
+        clearTemporary();
+
+        if (match && !foundWords.includes(match.key)) {
+          markFound(match.key);
+        } else if (match && foundWords.includes(match.key)) {
+          showFeedback("error", "Palavra já encontrada", "Essa palavra já foi contabilizada. Procure uma das restantes.");
+        } else {
+          rejectSelection();
+        }
+
+        try { board.releasePointerCapture(pointerId); } catch {}
+        pointerId = null;
+        start = null;
+        currentCoords = [];
+      }
+
+      function onPointerCancel() {
+        resetPointer();
+      }
+
+      board.addEventListener("pointerdown", onPointerDown);
+      board.addEventListener("pointermove", onPointerMove);
+      board.addEventListener("pointerup", onPointerUp);
+      board.addEventListener("pointercancel", onPointerCancel);
+      board.addEventListener("contextmenu", event => event.preventDefault());
+
+      wordSelectionCleanup = () => {
+        board.removeEventListener("pointerdown", onPointerDown);
+        board.removeEventListener("pointermove", onPointerMove);
+        board.removeEventListener("pointerup", onPointerUp);
+        board.removeEventListener("pointercancel", onPointerCancel);
+      };
+    }
+
+    /* =========================================================
+       FASE 7 — ALTERNATIVAS
+       ========================================================= */
+    function renderPhase7() {
+      resetButton.hidden = false;
+      const completed = state.completed[6];
+      const options = [
+        "1 ano, 10 meses e 3 dias",
+        "1 ano, 9 meses e 31 dias",
+        "2 anos",
+        "1 ano, 9 meses e 30 dias",
+        "1 ano, 10 meses e 30 dias"
+      ];
+      const correct = "1 ano, 9 meses e 30 dias";
+
+      screenHost.innerHTML = `
+        <article class="card">
+          ${phaseHeader(7)}
+          <p class="eyebrow">Quanto tempo juntos?</p>
+          <h1 class="phase-title">Quantos anos, meses e dias estamos completando hoje, em 12/06/2026, considerando que começamos a namorar em 13/08/2024?</h1>
+          <p class="phase-description">Escolha uma alternativa. A data desta pergunta é fixa e não depende do relógio do aparelho.</p>
+
+          <div class="options-list" id="optionsList" role="group" aria-label="Alternativas da fase 7">
+            ${options.map((option, index) => `
+              <button class="option-btn${completed && option === correct ? " correct" : ""}" type="button" data-option="${escapeHTML(option)}" ${completed ? "disabled" : ""}>
+                ${index + 1}. ${escapeHTML(option)}
+              </button>
+            `).join("")}
+          </div>
+
+          ${completed ? '<div class="feedback success" id="feedback" aria-live="polite"><strong>Resposta correta!</strong>Em 12 de junho de 2026, vocês estão completando 1 ano, 9 meses e 30 dias de namoro.<br><strong>Verificação concluída</strong></div>' : '<div class="feedback" id="feedback" aria-live="polite"></div>'}
+        </article>
+      `;
+
+      if (completed) {
+        window.setTimeout(() => transitionTo(renderFinal), reducedMotion ? 80 : 850);
+        return;
+      }
+
+      document.querySelectorAll(".option-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          if (actionLocked) return;
+          document.querySelectorAll(".option-btn").forEach(item => item.classList.remove("selected", "wrong"));
+          button.classList.add("selected");
+          const selected = button.dataset.option;
+
+          if (selected === correct) {
+            button.classList.add("correct");
+            finishPhase(7, getSavedSuccess(7));
+            return;
+          }
+
+          attempts[7] += 1;
+          button.classList.add("wrong");
+          const messages = [
+            "Essa conta não fechou.",
+            "Confira os meses com cuidado.",
+            "Está quase, mas ainda falta ajustar os dias.",
+            "Tente calcular novamente desde 13 de agosto de 2024."
+          ];
+          showFeedback("error", "Resposta incorreta", messages[(attempts[7] - 1) % messages.length]);
+          window.setTimeout(() => button.classList.remove("wrong", "selected"), 650);
+        });
+      });
+    }
+
+    /* =========================================================
+       CONTROLE DE TELAS
+       ========================================================= */
+    function renderPhase(phase, requestFocus = false) {
+      state.started = true;
+      state.currentPhase = phase;
+      saveState();
+
+      switch (phase) {
+        case 1: renderPhase1(requestFocus); break;
+        case 2: renderPhase2(requestFocus); break;
+        case 3: renderPhase3(requestFocus); break;
+        case 4: renderPhase4(requestFocus); break;
+        case 5: renderPhase5(); break;
+        case 6: renderPhase6(requestFocus); break;
+        case 7: renderPhase7(); break;
+        default: renderStart();
+      }
+    }
+
+    function renderFinal() {
+      resetButton.hidden = false;
+      state.started = true;
+      state.progress = 100;
+      state.unlocked = true;
+      state.completed = state.completed.map(() => true);
+      saveState();
+
+      screenHost.innerHTML = `
+        <article class="card compact final-card">
+          <header class="progress-panel">
+            <p class="progress-title">Amor da vida do Tiago</p>
+            <div class="progress-track" role="progressbar" aria-label="Progresso concluído" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+              <div class="progress-fill complete" style="width:100%"></div>
+            </div>
+            <div class="progress-meta">
+              <span class="progress-value">100%</span>
+              <span>Acesso liberado</span>
+            </div>
+          </header>
+
+          <div class="vault-visual" aria-hidden="true">
+            <div class="vault-door"><span class="vault-center"></span></div>
+          </div>
+          <p class="eyebrow">VERIFICAÇÃO CONCLUÍDA</p>
+          <h1 class="final-title">Agora sim, você provou que é o amor da minha vida. Pode entrar.</h1>
+          <p class="subtitle">O cofre reconheceu Ana Júlia como a única pessoa autorizada a acessar o presente.</p>
+          <button class="primary-btn" id="finalButton" type="button">IR PARA O SITE PRINCIPAL</button>
+          <div class="access-status" id="accessStatus" aria-live="polite"></div>
+        </article>
+      `;
+
+      burstAtCenter(34);
+
+      document.getElementById("finalButton").addEventListener("click", event => {
+        runOnce(() => {
+          state.unlocked = true;
+          saveState();
+          const button = event.currentTarget;
+          button.disabled = true;
+          button.style.transform = "scale(.97)";
+          document.getElementById("accessStatus").textContent = "Acesso liberado…";
+          burstAt(event.clientX || innerWidth / 2, event.clientY || innerHeight / 2, 15);
+          window.setTimeout(() => {
+            window.location.href = FINAL_URL;
+          }, reducedMotion ? 100 : 650);
+        }, 900);
+      });
+    }
+
+    /* =========================================================
+       REINÍCIO PERSONALIZADO
+       ========================================================= */
+    function openResetModal() {
+      resetModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+      cancelResetButton.focus();
+    }
+
+    function closeResetModal() {
+      resetModal.classList.remove("open");
+      document.body.style.overflow = "";
+      resetButton.focus();
+    }
+
+    resetButton.addEventListener("click", openResetModal);
+    cancelResetButton.addEventListener("click", closeResetModal);
+    resetModal.addEventListener("click", event => {
+      if (event.target === resetModal) closeResetModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && resetModal.classList.contains("open")) closeResetModal();
+    });
+
+    confirmResetButton.addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      state = defaultState();
+      attempts = { 1: 0, 2: 0, 3: 0, 4: 0, 6: 0, 7: 0 };
+      resetModal.classList.remove("open");
+      document.body.style.overflow = "";
+      transitionTo(renderStart);
+    });
+
+    /* =========================================================
+       AJUSTE PARA TECLADO VIRTUAL E VISUAL VIEWPORT
+       ========================================================= */
+    function updateViewportHeight() {
+      const height = window.visualViewport?.height || window.innerHeight;
+      document.documentElement.style.setProperty("--vvh", `${height}px`);
+    }
+
+    updateViewportHeight();
+    window.addEventListener("resize", updateViewportHeight, { passive: true });
+    window.visualViewport?.addEventListener("resize", () => {
+      updateViewportHeight();
+      const active = document.activeElement;
+      if (active?.classList?.contains("answer-input")) {
+        window.setTimeout(() => active.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      }
+    }, { passive: true });
+
+    /* =========================================================
+       CANVAS — PARTÍCULAS E CONSTELAÇÃO
+       ========================================================= */
+    const canvas = document.getElementById("particleCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let particles = [];
+    let pulses = [];
+    let animationFrame = null;
+    let lastFrame = 0;
+    let pageVisible = !document.hidden;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasWidth = window.innerWidth;
+      canvasHeight = window.innerHeight;
+      canvas.width = Math.round(canvasWidth * dpr);
+      canvas.height = Math.round(canvasHeight * dpr);
+      canvas.style.width = `${canvasWidth}px`;
+      canvas.style.height = `${canvasHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      createParticles();
+      drawParticles(0);
+    }
+
+    function createParticles() {
+      const area = canvasWidth * canvasHeight;
+      const mobile = canvasWidth < 700;
+      const base = mobile ? area / 15500 : area / 19000;
+      const count = reducedMotion ? Math.min(24, Math.round(base)) : Math.min(mobile ? 55 : 82, Math.max(28, Math.round(base)));
+
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvasWidth,
+        y: Math.random() * canvasHeight,
+        vx: (Math.random() - .5) * (mobile ? .18 : .24),
+        vy: (Math.random() - .5) * (mobile ? .18 : .24),
+        radius: Math.random() * 1.35 + .45,
+        hue: Math.random() > .55 ? 224 : 272,
+        alpha: Math.random() * .45 + .22
+      }));
+    }
+
+    function drawParticles(delta) {
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+      for (let index = 0; index < particles.length; index += 1) {
+        const particle = particles[index];
+        if (!reducedMotion) {
+          particle.x += particle.vx * delta;
+          particle.y += particle.vy * delta;
+          if (particle.x < -10) particle.x = canvasWidth + 10;
+          if (particle.x > canvasWidth + 10) particle.x = -10;
+          if (particle.y < -10) particle.y = canvasHeight + 10;
+          if (particle.y > canvasHeight + 10) particle.y = -10;
+        }
+
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${particle.hue}, 92%, 72%, ${particle.alpha})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = `hsla(${particle.hue}, 90%, 68%, .45)`;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        if (!reducedMotion) {
+          for (let otherIndex = index + 1; otherIndex < particles.length; otherIndex += 1) {
+            const other = particles[otherIndex];
+            const dx = particle.x - other.x;
+            const dy = particle.y - other.y;
+            const distanceSquared = dx * dx + dy * dy;
+            const maxDistance = canvasWidth < 700 ? 78 : 105;
+            if (distanceSquared < maxDistance * maxDistance) {
+              const opacity = (1 - Math.sqrt(distanceSquared) / maxDistance) * .1;
+              ctx.beginPath();
+              ctx.moveTo(particle.x, particle.y);
+              ctx.lineTo(other.x, other.y);
+              ctx.strokeStyle = `rgba(129, 151, 255, ${opacity})`;
+              ctx.lineWidth = .7;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      pulses = pulses.filter(pulse => pulse.life > 0);
+      pulses.forEach(pulse => {
+        pulse.radius += 1.4 * Math.max(1, delta / 16.67);
+        pulse.life -= .025 * Math.max(1, delta / 16.67);
+        ctx.beginPath();
+        ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(150, 129, 255, ${Math.max(0, pulse.life) * .33})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+    }
+
+    function animateCanvas(timestamp) {
+      if (!pageVisible || reducedMotion) return;
+      const delta = Math.min(32, timestamp - lastFrame || 16.67);
+      lastFrame = timestamp;
+      drawParticles(delta);
+      animationFrame = requestAnimationFrame(animateCanvas);
+    }
+
+    function burstAt(x, y, amount = 8) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      pulses.push({ x, y, radius: 5, life: 1 });
+      const safeAmount = reducedMotion ? Math.min(3, amount) : amount;
+      for (let index = 0; index < safeAmount; index += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * .75 + .3;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          radius: Math.random() * 1.5 + .7,
+          hue: Math.random() > .5 ? 224 : 277,
+          alpha: .75
+        });
+      }
+      if (reducedMotion) drawParticles(0);
+    }
+
+    function burstAtCenter(amount = 10) {
+      burstAt(window.innerWidth / 2, window.innerHeight * .42, amount);
+    }
+
+    document.addEventListener("pointerdown", event => {
+      if (!event.target.closest(".word-board")) {
+        pulses.push({ x: event.clientX, y: event.clientY, radius: 4, life: .75 });
+      }
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", () => {
+      pageVisible = !document.hidden;
+      if (pageVisible && !reducedMotion) {
+        cancelAnimationFrame(animationFrame);
+        lastFrame = performance.now();
+        animationFrame = requestAnimationFrame(animateCanvas);
+      } else {
+        cancelAnimationFrame(animationFrame);
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+    resizeCanvas();
+    if (!reducedMotion) animationFrame = requestAnimationFrame(animateCanvas);
+
+    /* =========================================================
+       INICIALIZAÇÃO
+       ========================================================= */
+    if (state.unlocked) {
+      renderFinal();
+    } else if (state.started) {
+      renderPhase(state.currentPhase, false);
+    } else {
+      renderStart();
+    }
+  </script>
+</body>
+</html>
